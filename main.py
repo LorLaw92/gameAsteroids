@@ -5,6 +5,8 @@ from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
+from shot import Shot
+
 
 def main():
     print(f"Starting Asteroids with pygame version:{pygame.version.ver}!")
@@ -21,7 +23,9 @@ def main():
     asteroids = pygame.sprite.Group()
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = updatable
-
+#ch 4 L3: Adding Shots
+    shots = pygame.sprite.Group()
+    Shot.containers = (shots, updatable, drawable)
 
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -38,12 +42,21 @@ def main():
         screen.fill("black")
         for item in drawable:
             item.draw(screen)
+  #ch4 L4 rate limit
+        player.cooldown -= dt
+           
         updatable.update(dt)
         for item in asteroids:
             if item.collides_with(player):
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
+
+            for bullet in shots:
+                if item.collides_with(bullet):
+                    log_event("asteroid_shot")
+                    bullet.kill()
+                    item.kill()
 
         pygame.display.flip()
     
